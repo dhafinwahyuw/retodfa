@@ -1,0 +1,99 @@
+Vercel CLI 68.0.0
+Fetching deployment "dpl_J8yZtG54hQptS622Ronkz2Fek9uK" in dhafin6
+2026-12-01T08:21:49.213Z  Running build in Washington, D.C., USA (East) – iad1
+2026-12-01T08:21:49.214Z  Build machine configuration: 2 cores, 8 GB
+2026-12-01T08:21:49.225Z  Retrieving list of deployment files...
+2026-12-01T08:21:49.322Z  Previous build caches not available.
+2026-12-01T08:21:49.561Z  Downloading 51 deployment files...
+2026-12-01T08:21:50.818Z  Running "vercel build"
+2026-12-01T08:21:50.830Z  Vercel CLI 68.0.0
+2026-12-01T08:21:51.222Z  No Python version specified in .python-version, pyproject.toml, or Pipfile.lock. Using python version: 3.12
+2026-12-01T08:21:51.261Z  Using uv 0.13.5 (x86_64-unknown-linux-gnu)
+2026-12-01T08:21:51.263Z  Creating virtual environment at "/vercel/path0/.vercel/python/.venv"...
+2026-12-01T08:21:51.599Z  Installing required dependencies from requirements.txt...
+2026-12-01T08:21:52.052Z  Error: [BUILD_FAILED] Failed to run "uv lock --python /vercel/path0/.vercel/python/.venv/bin/python": Command failed: /usr/local/bin/uv lock --python /vercel/path0/.vercel/python/.venv/bin/python
+2026-12-01T08:21:52.052Z  Using CPython 3.12.15 interpreter at: .vercel/python/.venv/bin/python
+2026-12-01T08:21:52.053Z  error: No solution found when resolving dependencies
+2026-12-01T08:21:52.053Z  cause: Because supabase-auth>=3.0.0a1 depends on pydantic>=2 and supabase>=3.0.0a1 depends on supabase-auth==3.0.0a1, we can conclude that supabase>=3.0.0a1 depends on pydantic>=2.
+2026-12-01T08:21:52.053Z  And because supabase==2.23.3 was yanked (reason: Minor breaking change in supabase_auth. Prefer using 2.24.0 instead), we can conclude that all of:
+2026-12-01T08:21:52.053Z  supabase==2.23.3
+2026-12-01T08:21:52.053Z  supabase>=3.0.0a1
+2026-12-01T08:21:52.053Z  depend on pydantic>=2.
+2026-12-01T08:21:52.053Z  And because supabase>=2.19.0,<=2.22.2 was yanked (reason: Non fixed dependencies may cause breakage with future incompatible changes) and all of:
+2026-12-01T08:21:52.053Z  supabase>=2.11.0,<=2.18.1
+2026-12-01T08:21:52.053Z  supabase>=2.22.3,<=2.23.2
+2026-12-01T08:21:52.053Z  supabase>=2.24.0,<=2.34.1
+2026-12-01T08:21:52.053Z  depend on httpx>=0.26,<0.29, we can conclude that all of:
+2026-12-01T08:21:52.053Z  httpx<0.26
+2026-12-01T08:21:52.053Z  httpx>=0.29
+2026-12-01T08:21:52.053Z  , pydantic<2, supabase>=2.11.0 are incompatible.
+2026-12-01T08:21:52.053Z  And because supabase>=2.9.0,<=2.10.0 depends on httpx>=0.26,<0.28 and supabase>=2.4.1,<=2.8.1 depends on httpx>=0.24,<0.28, we can conclude that all of:
+2026-12-01T08:21:52.053Z  httpx<0.24
+2026-12-01T08:21:52.053Z  httpx>=0.29
+2026-12-01T08:21:52.053Z  , pydantic<2, supabase>=2.4.1 are incompatible.
+2026-12-01T08:21:52.053Z  And because supabase>=2.3.1,<=2.4.0 depends on httpx>=0.24,<0.26 and supabase>=2.0.0,<=2.3.0 depends on httpx>=0.24.0,<0.25.0, we can conclude that all of:
+2026-12-01T08:21:52.053Z  httpx<0.24
+2026-12-01T08:21:52.053Z  httpx>=0.29
+2026-12-01T08:21:52.053Z  , pydantic<2, supabase>=2.0.0 are incompatible.
+2026-12-01T08:21:52.053Z  And because postgrest-py>=0.10.0,<=0.10.2 depends on httpx>=0.20,<0.23 and postgrest-py>=0.10.0 depends on pydantic>=1.9.0,<2.0.0, we can conclude that postgrest-py>=0.10.0,<=0.10.2 and supabase>=2.0.0 are incompatible. (1)
+2026-12-01T08:21:52.053Z  
+2026-12-01T08:21:52.053Z  Because supabase-auth>=3.0.0a1 depends on pydantic>=2 and supabase>=3.0.0a1 depends on supabase-auth==3.0.0a1, we can conclude that supabase>=3.0.0a1 depends on pydantic>=2.
+2026-12-01T08:21:52.053Z  And because supabase>=2.9.0,<=2.10.0 depends on httpx>=0.26,<0.28 and supabase>=2.4.1,<=2.8.1 depends on httpx>=0.24,<0.28, we can conclude that all of:
+2026-12-01T08:21:52.053Z  httpx<0.24
+2026-12-01T08:21:52.053Z  httpx>=0.28
+2026-12-01T08:21:52.053Z  , pydantic<2, all of:
+2026-12-01T08:21:52.054Z  supabase>=2.4.1,<=2.10.0
+2026-12-01T08:21:52.054Z  supabase>=3.0.0a1
+2026-12-01T08:21:52.054Z  are incompatible.
+2026-12-01T08:21:52.054Z  And because supabase>=2.3.1,<=2.4.0 depends on httpx>=0.24,<0.26 and supabase>=2.0.0,<=2.3.0 depends on httpx>=0.24.0,<0.25.0, we can conclude that all of:
+2026-12-01T08:21:52.054Z  httpx<0.24
+2026-12-01T08:21:52.054Z  httpx>=0.28
+2026-12-01T08:21:52.054Z  , pydantic<2, all of:
+2026-12-01T08:21:52.054Z  supabase>=2.0.0,<=2.10.0
+2026-12-01T08:21:52.054Z  supabase>=3.0.0a1
+2026-12-01T08:21:52.054Z  are incompatible.
+2026-12-01T08:21:52.054Z  And because supabase>=2.11.0,<=2.15.3 depends on storage3>=0.10,<0.12 and storage3>=0.8.1,<=0.10.0 depends on httpx[http2]>=0.26,<0.28, we can conclude that all of:
+2026-12-01T08:21:52.054Z  httpx<0.24
+2026-12-01T08:21:52.054Z  httpx>=0.28
+2026-12-01T08:21:52.054Z  , pydantic<2, all of:
+2026-12-01T08:21:52.054Z  storage3<0.11.0
+2026-12-01T08:21:52.054Z  storage3>=0.12
+2026-12-01T08:21:52.054Z  , all of:
+2026-12-01T08:21:52.054Z  supabase>=2.0.0,<=2.15.3
+2026-12-01T08:21:52.054Z  supabase>=3.0.0a1
+2026-12-01T08:21:52.054Z  , all of:
+2026-12-01T08:21:52.054Z  httpx[http2]<0.26
+2026-12-01T08:21:52.054Z  httpx[http2]>=0.28
+2026-12-01T08:21:52.054Z  are incompatible.
+2026-12-01T08:21:52.054Z  And because all of:
+2026-12-01T08:21:52.054Z  storage3>=0.11.0,<=2.23.2
+2026-12-01T08:21:52.054Z  storage3>=2.24.0,<=2.34.1
+2026-12-01T08:21:52.054Z  depend on httpx[http2]>=0.26,<0.29 and supabase==2.23.3 was yanked (reason: Minor breaking change in supabase_auth. Prefer using 2.24.0 instead), we can conclude that all of:
+2026-12-01T08:21:52.054Z  httpx<0.24
+2026-12-01T08:21:52.054Z  httpx>=0.28
+2026-12-01T08:21:52.054Z  , pydantic<2, all of:
+2026-12-01T08:21:52.054Z  supabase>=2.0.0,<=2.15.3
+2026-12-01T08:21:52.055Z  supabase==2.23.3
+2026-12-01T08:21:52.055Z  supabase>=3.0.0a1
+2026-12-01T08:21:52.055Z  , all of:
+2026-12-01T08:21:52.055Z  httpx[http2]<0.26
+2026-12-01T08:21:52.055Z  httpx[http2]>=0.29
+2026-12-01T08:21:52.055Z  are incompatible.
+2026-12-01T08:21:52.055Z  And because supabase>=2.19.0,<=2.22.2 was yanked (reason: Non fixed dependencies may cause breakage with future incompatible changes) and all of:
+2026-12-01T08:21:52.055Z  supabase>=2.15.3,<=2.18.1
+2026-12-01T08:21:52.055Z  supabase>=2.22.3,<=2.23.2
+2026-12-01T08:21:52.055Z  supabase>=2.24.0,<=2.34.1
+2026-12-01T08:21:52.055Z  depend on httpx>=0.26,<0.29, we can conclude that all of:
+2026-12-01T08:21:52.055Z  httpx<0.24
+2026-12-01T08:21:52.055Z  httpx>=0.29
+2026-12-01T08:21:52.055Z  , pydantic<2, supabase>=2.0.0, all of:
+2026-12-01T08:21:52.055Z  httpx[http2]<0.26
+2026-12-01T08:21:52.055Z  httpx[http2]>=0.29
+2026-12-01T08:21:52.055Z  are incompatible.
+2026-12-01T08:21:52.055Z  And because postgrest-py>=0.10.3 depends on httpx>=0.23.0,<0.24.0 and postgrest-py>=0.10.0 depends on pydantic>=1.9.0,<2.0.0, we can conclude that postgrest-py>=0.10.3 and supabase>=2.0.0 are incompatible.
+2026-12-01T08:21:52.055Z  And because we know from (1) that postgrest-py>=0.10.0,<=0.10.2 and supabase>=2.0.0 are incompatible, we can conclude that postgrest-py>=0.10.0 and supabase>=2.0.0 are incompatible.
+2026-12-01T08:21:52.055Z  And because your project depends on postgrest-py>=0.10.0 and supabase>=2.0.0, we can conclude that your project's requirements are unsatisfiable.
+2026-12-01T08:21:52.055Z  
+2026-12-01T08:21:52.055Z  
+2026-12-01T08:21:52.055Z  Fix: Review the build output above and fix the reported error before running `vercel build` again.
+status	● Error

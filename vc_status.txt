@@ -1,0 +1,51 @@
+Vercel CLI 68.0.0
+Fetching deployment "reto-dfa-dhafinwahyu-jq3npdbxe-dhafin6.vercel.app" in dhafin6
+> Fetched deployment "reto-dfa-dhafinwahyu-jq3npdbxe-dhafin6.vercel.app" in dhafin6 [798ms]
+
+  General
+
+    id		dpl_J8yZtG54hQptS622Ronkz2Fek9uK
+    name	reto-dfa-dhafinwahyu
+    target	production
+    status	● Error
+    url		https://reto-dfa-dhafinwahyu-jq3npdbxe-dhafin6.vercel.app
+    created	Tue Dec 01 2026 15:21:48 GMT+0700 (Indochina Time) [1m ago]
+
+
+  Build Machine
+
+    requested build machine basic
+    actual assigned cores   2 vCPU (actual assignment)
+    memory                  8192 MiB
+    selection type          fixed
+    selection source        plan-default
+
+
+  Build Cache
+
+    unavailable
+
+
+  Duration
+
+    build duration	3s
+    post-build duration	5s
+    billable duration	1m
+    CPU Minutes Usage	2 minutes (1m x 2vCPU)
+
+
+  Aliases
+
+    ╶ https://reto-dfa-dhafinwahyu-dhafin6.vercel.app
+    
+
+  Builds
+
+    ╶ .        [0ms]
+    
+
+  Routes
+
+    ╶ ^(?:/(.*))$      ->      /api/index      
+    ╶ filesystem
+

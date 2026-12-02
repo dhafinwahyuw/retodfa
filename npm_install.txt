@@ -1,0 +1,4 @@
+
+added 2 packages in 5m
+Vercel CLI 68.0.0 (native)
+68.0.0

@@ -1,0 +1,16 @@
+﻿node.exe : Vercel CLI 68.0.0
+At C:\Users\DELL\AppData\Roaming\npm\vercel.ps1:22 char:14
++ ...    $input | & "node$exe"  "$basedir/node_modules/vercel/dist/vc.js" $ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Vercel CLI 68.0.0:String) [], Rem 
+   oteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Retrieving projectΓÇª
+> Removed trailing newline from stdin input
+SavingΓÇª
+
+Γ£ô Added           SUPABASE_ANON_KEY
+  Project         dhafin6/reto-dfa-dhafinwahyu
+  Environments    Production
+  Type            Secret

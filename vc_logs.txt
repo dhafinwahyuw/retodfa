@@ -1,0 +1,7 @@
+Vercel CLI 68.0.0
+! Passing a deployment as an argument is deprecated. Use --deployment reto-dfa-dhafinwahyu-5k0gd647r-dhafin6.vercel.app.
+Resolving deployment "reto-dfa-dhafinwahyu-5k0gd647r-dhafin6.vercel.app"
+Retrieving project…
+Runtime logs for dhafin6/reto-dfa-dhafinwahyu (deployment dpl_8xiUidEFrdN2avCruHvvPqPyqaNs), 2026-12-01 14:50:58 to 15:20:58 (UTC+07:00)
+Fetching runtime log entries…
+No runtime log entries found in this window. Use an earlier --since to search further back.

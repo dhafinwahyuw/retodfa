@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RE to DFA — Konverter Regular Expression ke DFA</title>
+    <style>
+        :root {
+            --bg-app: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-subtle: #f8fafc;
+            --border: #cbd5e1;
+            --border-soft: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --accent-soft: #eff6ff;
+            --accent-border: #93c5fd;
+            --success: #047857;
+            --success-badge: #059669;
+            --success-soft: #ecfdf5;
+            --success-border: #6ee7b7;
+            --amber: #b45309;
+            --amber-soft: #fffbeb;
+            --amber-border: #fcd34d;
+            --danger: #b91c1c;
+            --danger-badge: #dc2626;
+            --danger-soft: #fef2f2;
+            --danger-border: #fecaca;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-app);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        /* Header Card */
+        .header-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px 24px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow);
+        }
+
+        .header-title {
+            display: flex;
+            align-items: baseline;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .header-title h1 {
+            font-size: 1.35rem;
+            font-weight: 700;
+        }
+
+        .header-title .subtitle {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .input-row label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .input-wrap {
+            display: flex;
+            align-items: center;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .input-wrap input {
+            border: none;
+            outline: none;
+            background: transparent;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 1rem;
+            padding: 8px 12px;
+            width: 260px;
+            color: var(--text-primary);
+        }
+
+        .btn {
+            border: none;
+            cursor: pointer;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 8px 16px;
+            transition: all 0.15s;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 0.8rem;
+        }
+
+        .btn-ghost {
+            background: #f1f5f9;
+            color: var(--text-primary);
+            border: 1px solid var(--border-soft);
+        }
+
+        .btn-ghost:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-eps {
+            background: #f1f5f9;
+            color: var(--text-primary);
+            font-family: 'Consolas', monospace;
+            font-weight: 700;
+            font-size: 1rem;
+            padding: 6px 12px;
+            border: 1px solid var(--border-soft);
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .operators-hint {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-left: auto;
+        }
+
+        .preset-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .preset-row span {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .preset-btn {
+            background: #f1f5f9;
+            border: 1px solid var(--border-soft);
+            border-radius: 5px;
+            padding: 4px 10px;
+            cursor: pointer;
+            font-family: 'Consolas', monospace;
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            transition: all 0.15s;
+        }
+
+        .preset-btn:hover {
+            background: #e2e8f0;
+        }
+
+        .meta-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            font-family: 'Consolas', monospace;
+            font-size: 0.82rem;
+            padding: 5px 12px;
+            border-radius: 5px;
+            background: #f1f5f9;
+            color: var(--text-secondary);
+        }
+
+        .pill-accent {
+            background: var(--accent-soft);
+            color: var(--accent-hover);
+        }
+
+        .error-banner {
+            margin-top: 12px;
+            padding: 10px 14px;
+            background: var(--danger-soft);
+            border: 1px solid var(--danger-border);
+            border-radius: 6px;
+            color: var(--danger);
+            font-weight: 600;
+            font-size: 0.88rem;
+            display: none;
+        }
+
+        /* Main Layout */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 14px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Tables Panel */
+        .tables-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 12px 16px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .card-body {
+            padding: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        table th {
+            background: #e2e8f0;
+            font-weight: 600;
+            padding: 8px 12px;
+            text-align: left;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        table td {
+            padding: 7px 12px;
+            border-top: 1px solid var(--border-soft);
+        }
+
+        table tr:nth-child(even) {
+            background: var(--bg-subtle);
+        }
+
+        table .end-marker {
+            background: var(--amber-soft);
+        }
+
+        table .row-start {
+            background: var(--accent-soft);
+        }
+
+        table .row-final {
+            background: var(--success-soft);
+        }
+
+        table .row-start-final {
+            background: var(--success-soft);
+        }
+
+        table .row-dead {
+            background: #f1f5f9;
+            color: var(--text-muted);
+        }
+
+        .table-scroll {
+            max-height: 280px;
+            overflow-y: auto;
+        }
+
+        /* Tabs */
+        .tabs-panel {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tab-nav {
+            display: flex;
+            border-bottom: 2px solid var(--border-soft);
+            background: var(--bg-card);
+            border-radius: 10px 10px 0 0;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.88rem;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            border-bottom: 3px solid transparent;
+            transition: all 0.15s;
+        }
+
+        .tab-btn.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+            background: var(--bg-card);
+        }
+
+        .tab-btn:hover {
+            background: #f1f5f9;
+        }
+
+        .tab-content {
+            display: none;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-top: none;
+            border-radius: 0 0 10px 10px;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .tab-content.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Syntax Tree */
+        .tree-toolbar {
+            display: flex;
+            align-items: center;
+            padding: 8px 14px;
+            background: var(--bg-subtle);
+            border-bottom: 1px solid var(--border-soft);
+            gap: 8px;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            flex-wrap: wrap;
+        }
+
+        .tree-toolbar .hint {
+            flex: 1;
+        }
+
+        .zoom-controls {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .zoom-controls button {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 3px 8px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.82rem;
+        }
+
+        .zoom-controls span {
+            font-family: 'Consolas', monospace;
+            font-size: 0.78rem;
+            min-width: 36px;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        #syntaxTreeCanvas {
+            flex: 1;
+            min-height: 400px;
+            background: var(--bg-subtle);
+        }
+
+        /* DFA Diagram */
+        #dfaDiagramCanvas {
+            flex: 1;
+            min-height: 400px;
+            background: var(--bg-subtle);
+        }
+
+        .dfa-toolbar {
+            display: flex;
+            align-items: center;
+            padding: 8px 14px;
+            background: var(--bg-subtle);
+            border-bottom: 1px solid var(--border-soft);
+            gap: 10px;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            flex-wrap: wrap;
+        }
+
+        .dfa-toolbar .hint {
+            flex: 1;
+        }
+
+        .dfa-toolbar label {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+
+        /* Test Bar */
+        .test-bar {
+            border-top: 1px solid var(--border-soft);
+            padding: 10px 14px;
+            background: var(--bg-card);
+        }
+
+        .test-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .test-row label {
+            font-weight: 600;
+            font-size: 0.88rem;
+        }
+
+        .test-input {
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            padding: 5px 10px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.88rem;
+            width: 120px;
+            background: var(--bg-subtle);
+        }
+
+        .step-btns {
+            display: flex;
+            gap: 3px;
+        }
+
+        .sample-chips {
+            display: flex;
+            gap: 4px;
+            margin-left: auto;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .sample-chip {
+            font-family: 'Consolas', monospace;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: none;
+        }
+
+        .sample-chip.accept {
+            background: var(--success-soft);
+            color: var(--success);
+        }
+
+        .sample-chip.reject {
+            background: var(--danger-soft);
+            color: var(--danger);
+        }
+
+        .sample-chip:hover {
+            opacity: 0.8;
+        }
+
+        .sim-result {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .sim-badge {
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 0.78rem;
+        }
+
+        .sim-badge.ready {
+            background: #e2e8f0;
+            color: var(--text-secondary);
+        }
+
+        .sim-badge.accept {
+            background: var(--success-badge);
+            color: #fff;
+        }
+
+        .sim-badge.reject {
+            background: var(--danger-badge);
+            color: #fff;
+        }
+
+        .sim-badge.step {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .sim-reason {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .sim-trace {
+            font-family: 'Consolas', monospace;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            margin-left: auto;
+        }
+
+        /* Tab 3: Accept/Reject Tester */
+        .test-tab-content {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .trace-section,
+        .batch-section {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .trace-section {
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            font-weight: 700;
+            font-size: 0.92rem;
+        }
+
+        .section-body {
+            flex: 1;
+            overflow: auto;
+            padding: 0;
+        }
+
+        .batch-input-area {
+            display: flex;
+            gap: 12px;
+            padding: 10px 16px;
+        }
+
+        .batch-textarea {
+            font-family: 'Consolas', monospace;
+            font-size: 0.85rem;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            padding: 8px;
+            resize: vertical;
+            min-height: 80px;
+            width: 180px;
+            background: var(--bg-subtle);
+        }
+
+        .batch-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .batch-hint {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            padding: 0 16px 6px;
+        }
+
+        .verdict-label {
+            font-size: 0.82rem;
+        }
+
+        .batch-summary {
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            background: #f1f5f9;
+            border-radius: 4px;
+            color: var(--text-secondary);
+        }
+
+        /* SVG DFA Diagram Styles */
+        .dfa-state circle {
+            stroke-width: 2.3;
+        }
+
+        .dfa-state.start circle {
+            stroke: var(--accent);
+            fill: var(--bg-card);
+        }
+
+        .dfa-state.final circle {
+            stroke: var(--success);
+            fill: var(--success-soft);
+        }
+
+        .dfa-state.dead circle {
+            stroke: #94a3b8;
+            fill: #f8fafc;
+        }
+
+        .dfa-state.start.final circle {
+            stroke: var(--success);
+            fill: var(--success-soft);
+        }
+
+        .dfa-state .state-name {
+            font: bold 11px 'Segoe UI', sans-serif;
+            fill: var(--text-primary);
+        }
+
+        .dfa-state .state-pos {
+            font: 8px 'Consolas', monospace;
+            fill: var(--text-secondary);
+        }
+
+        .dfa-edge line,
+        .dfa-edge path {
+            stroke: #64748b;
+            stroke-width: 1.8;
+            fill: none;
+        }
+
+        .dfa-edge-label {
+            font: bold 9px 'Consolas', monospace;
+            fill: var(--text-primary);
+        }
+
+        .start-arrow line {
+            stroke: var(--success);
+            stroke-width: 2.4;
+        }
+
+        .start-label {
+            font: bold 9px 'Segoe UI', sans-serif;
+            fill: var(--success);
+        }
+
+        /* Syntax Tree node styles */
+        .st-node rect {
+            fill: var(--bg-card);
+            stroke-width: 1.7;
+        }
+
+        .st-node.leaf rect {
+            stroke: var(--accent);
+        }
+
+        .st-node.leaf .header-bg {
+            fill: var(--accent-soft);
+        }
+
+        .st-node.endmarker rect {
+            stroke: var(--amber);
+        }
+
+        .st-node.endmarker .header-bg {
+            fill: var(--amber-soft);
+        }
+
+        .st-node.epsilon rect {
+            stroke: var(--success);
+        }
+
+        .st-node.epsilon .header-bg {
+            fill: var(--success-soft);
+        }
+
+        .st-node.operator rect {
+            stroke: var(--text-secondary);
+        }
+
+        .st-node.operator .header-bg {
+            fill: var(--bg-app);
+        }
+
+        .st-edge {
+            stroke: #94a3b8;
+            stroke-width: 1.8;
+            fill: none;
+        }
+
+        .st-node .sym-label {
+            font: bold 11px 'Consolas', monospace;
+            fill: var(--text-primary);
+        }
+
+        .st-node .badge-rect {
+            rx: 3;
+        }
+
+        .st-node .badge-text {
+            font: bold 8px 'Segoe UI', sans-serif;
+        }
+
+        .st-node .meta-text {
+            font: 8.5px 'Consolas', monospace;
+        }
+
+        /* Responsive footer */
+        .footer {
+            text-align: center;
+            padding: 16px;
+            margin-top: 10px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        /* Loading spinner */
+        .loading {
+            display: none;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .loading.active {
+            display: inline-flex;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header-card">
+            <div class="header-title" style="justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: baseline; gap: 14px;">
+                    <h1>Regular Expression → DFA</h1>
+                    <span class="subtitle">Direct Method · Syntax Tree · Nullable / Firstpos / Lastpos ·
+                        Followpos</span>
+                </div>
+                <a href="/logout"
+                    style="font-size: 0.85rem; font-weight: 600; color: #b91c1c; text-decoration: none; padding: 6px 12px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 6px;">
+                    Logout ({{ session.get("user") }})
+                </a>
+            </div>
+
+            <div class="input-row">
+                <label>Ekspresi Regular:</label>
+                <div class="input-wrap">
+                    <input type="text" id="regexInput" value="(a|b)*abb" placeholder="Contoh: (a|b)*abb"
+                        autocomplete="off">
+                </div>
+                <button class="btn-eps" onclick="insertEpsilon()" title="Sisipkan ε">ε</button>
+                <button class="btn btn-primary" onclick="doConvert()" id="convertBtn">
+                    Konversi ke DFA
+                </button>
+                <div class="loading" id="convertLoading">
+                    <div class="spinner"></div>
+                    <span style="font-size:0.82rem;color:var(--text-muted)">Memproses...</span>
+                </div>
+                <span class="operators-hint">
+                    Operator: | (or) · * (closure) · . (konkatenasi) · ( ) · ε
+                </span>
+            </div>
+
+            <div class="preset-row">
+                <span>Contoh Preset:</span>
+                {% for regex, desc in presets %}
+                <button class="preset-btn" onclick="setPreset('{{ regex }}')" title="{{ desc }}">{{ regex }}</button>
+                {% endfor %}
+            </div>
+
+            <div class="meta-row">
+                <span class="pill" id="augPill">Augmented: -</span>
+                <span class="pill" id="postfixPill">Postfix: -</span>
+                <span class="pill pill-accent" id="statsPill">Posisi: - | State: - | Alfabet: -</span>
+            </div>
+
+            <div class="error-banner" id="errorBanner"></div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-layout">
+            <!-- Left: Tables -->
+            <div class="tables-panel">
+                <div class="card">
+                    <div class="card-header">Tabel Followpos</div>
+                    <div class="card-body table-scroll" id="followposTable">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width:50px">Pos</th>
+                                    <th style="width:70px">Simbol</th>
+                                    <th>Followpos</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fpBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">Tabel Transisi DFA</div>
+                    <div class="card-body table-scroll" id="dfaTransTable">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width:55px">State</th>
+                                    <th style="width:90px">Posisi</th>
+                                    <th>Transisi</th>
+                                    <th style="width:85px">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dfaBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Tabs -->
+            <div class="tabs-panel">
+                <div class="tab-nav">
+                    <button class="tab-btn active" data-tab="tab-tree">Syntax Tree & Atribut</button>
+                    <button class="tab-btn" data-tab="tab-dfa">Diagram DFA</button>
+                    <button class="tab-btn" data-tab="tab-test">Uji String (Accept / Reject)</button>
+                </div>
+
+                <!-- Tab 1: Syntax Tree -->
+                <div class="tab-content active" id="tab-tree">
+                    <div class="tree-toolbar">
+                        <span class="hint">Biru = Daun [pos] · Kuning = # · Abu = Operator (null T/F) · Hijau = ε</span>
+                        <div class="zoom-controls">
+                            <button onclick="zoomTree(-1)">−</button>
+                            <span id="treeZoomLabel">100%</span>
+                            <button onclick="zoomTree(1)">+</button>
+                            <button onclick="resetTreeZoom()">100%</button>
+                        </div>
+                    </div>
+                    <div id="syntaxTreeCanvas" style="overflow:auto; padding: 20px;"></div>
+                </div>
+
+                <!-- Tab 2: DFA Diagram -->
+                <div class="tab-content" id="tab-dfa">
+                    <div class="dfa-toolbar">
+                        <span class="hint">Panah Hijau = Start · Lingkaran Ganda = Final · Seret state untuk atur
+                            posisi</span>
+                        <label><input type="checkbox" id="deadStateCheck" onchange="toggleDeadState()"> Dead State
+                            (∅)</label>
+                        <div class="zoom-controls">
+                            <button onclick="zoomDFA(-1)">−</button>
+                            <span id="dfaZoomLabel">100%</span>
+                            <button onclick="zoomDFA(1)">+</button>
+                            <button onclick="resetDFALayout()">Reset Layout</button>
+                        </div>
+                    </div>
+                    <div id="dfaDiagramCanvas" style="overflow:auto; padding: 20px;"></div>
+
+                    <!-- Test Bar -->
+                    <div class="test-bar">
+                        <div class="test-row">
+                            <label>Uji String:</label>
+                            <input type="text" class="test-input" id="testInput" value="abb" placeholder="String..."
+                                onkeydown="if(event.key==='Enter')runTest()">
+                            <button class="btn btn-primary btn-sm" onclick="runTest()">Cek</button>
+                            <div class="step-btns">
+                                <button class="btn btn-ghost btn-sm" onclick="stepStart()">|&lt;</button>
+                                <button class="btn btn-ghost btn-sm" onclick="stepNext()">Step &gt;</button>
+                                <button class="btn btn-ghost btn-sm" onclick="stepEnd()">&gt;&gt;</button>
+                                <button class="btn btn-ghost btn-sm" onclick="clearSimulation()">Reset</button>
+                            </div>
+                            <div class="sample-chips" id="sampleChips"></div>
+                        </div>
+                        <div class="sim-result">
+                            <span class="sim-badge ready" id="simBadge">SIAP</span>
+                            <span class="sim-reason" id="simReason">Klik Cek / Enter untuk uji ACCEPT atau
+                                REJECT.</span>
+                            <span class="sim-trace" id="simTrace">Lintasan: -</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Accept/Reject -->
+                <div class="tab-content" id="tab-test">
+                    <div class="test-tab-content">
+                        <div class="trace-section">
+                            <div class="section-header">
+                                <span>Trace Langkah demi Langkah</span>
+                                <span class="verdict-label" id="traceVerdict"
+                                    style="font-size:0.82rem;color:var(--text-muted)">Pilih atau uji string untuk
+                                    melihat trace</span>
+                            </div>
+                            <div class="section-body">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th style="width:65px">Langkah</th>
+                                            <th style="width:80px">Dari State</th>
+                                            <th style="width:60px">Simbol</th>
+                                            <th style="width:80px">Ke State</th>
+                                            <th>Keterangan</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="traceBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="batch-section">
+                            <div class="section-header">
+                                <span>Uji Batch (Accept / Reject)</span>
+                                <span class="batch-summary" id="batchSummary">Accept: 0 · Reject: 0</span>
+                            </div>
+                            <div class="batch-hint">1 string per baris (tulis 'ε' untuk string kosong) · Klik baris
+                                hasil untuk sorot diagram</div>
+                            <div class="batch-input-area">
+                                <textarea class="batch-textarea" id="batchTextarea"
+                                    placeholder="Masukkan string..."></textarea>
+                                <div class="batch-actions">
+                                    <button class="btn btn-primary btn-sm" onclick="runBatch()">Jalankan Batch</button>
+                                    <button class="btn btn-ghost btn-sm" onclick="fillSamples()">Isi Contoh</button>
+                                </div>
+                            </div>
+                            <div class="section-body" style="padding:0 16px 10px;">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th style="width:35px">No</th>
+                                            <th style="width:80px">String</th>
+                                            <th style="width:80px">Hasil</th>
+                                            <th style="width:80px">State Akhir</th>
+                                            <th>Lintasan & Alasan</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="batchBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            RE to DFA — Konverter Regular Expression ke DFA (Direct Method / Followpos)
+        </div>
+    </div>
+
+    <script>
+        // ===================== State =====================
+        let currentData = null;
+        let currentSim = null;
+        let currentSimStep = null;
+        let treeZoom = 1.0;
+        let dfaZoom = 1.0;
+        const EPSILON = '{{ epsilon }}';
+
+        // ===================== Tab Switching =====================
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+            });
+        });
+
+        // ===================== Input Helpers =====================
+        function insertEpsilon() {
+            const inp = document.getElementById('regexInput');
+            const pos = inp.selectionStart;
+            inp.value = inp.value.slice(0, pos) + EPSILON + inp.value.slice(pos);
+            inp.focus();
+            inp.setSelectionRange(pos + 1, pos + 1);
+        }
+        function setPreset(regex) {
+            document.getElementById('regexInput').value = regex;
+            doConvert();
+        }
+        document.getElementById('regexInput').addEventListener('keydown', e => {
+            if (e.key === 'Enter') doConvert();
+        });
+
+        // ===================== API Calls =====================
+        async function doConvert() {
+            const regex = document.getElementById('regexInput').value;
+            const includeDead = document.getElementById('deadStateCheck').checked;
+            const errorBanner = document.getElementById('errorBanner');
+            const loading = document.getElementById('convertLoading');
+
+            errorBanner.style.display = 'none';
+            loading.classList.add('active');
+
+            try {
+                const resp = await fetch('/api/convert', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ regex, include_dead: includeDead }),
+                });
+                const data = await resp.json();
+                if (!resp.ok) {
+                    errorBanner.textContent = 'Validasi Input: ' + data.error;
+                    errorBanner.style.display = 'block';
+                    return;
+                }
+                currentData = data;
+                currentData._regex = regex;
+                currentData._includeDead = includeDead;
+                updateUI(data);
+                clearSimulation();
+            } catch (err) {
+                errorBanner.textContent = 'Error: ' + err.message;
+                errorBanner.style.display = 'block';
+            } finally {
+                loading.classList.remove('active');
+            }
+        }
+
+        function updateUI(data) {
+            // Meta pills
+            document.getElementById('augPill').textContent = 'Augmented: ' + data.augmented;
+            document.getElementById('postfixPill').textContent = 'Postfix: ' + data.postfix;
+            document.getElementById('statsPill').textContent =
+                `Posisi: ${data.total_positions} | State DFA: ${data.total_states} | Alfabet: ${data.alphabet}`;
+
+            // Followpos table
+            const fpBody = document.getElementById('fpBody');
+            fpBody.innerHTML = '';
+            data.followpos_table.forEach((row, i) => {
+                const tr = document.createElement('tr');
+                if (row.is_end_marker) tr.className = 'end-marker';
+                tr.innerHTML = `<td style="text-align:center">${row.pos}</td><td style="text-align:center">${escHtml(row.symbol)}</td><td>${escHtml(row.followpos)}</td>`;
+                fpBody.appendChild(tr);
+            });
+
+            // DFA transition table
+            const dfaBody = document.getElementById('dfaBody');
+            dfaBody.innerHTML = '';
+            data.dfa.states.forEach(st => {
+                const tr = document.createElement('tr');
+                let status = '-';
+                let cls = '';
+                if (st.is_start && st.is_final) { status = 'Start, Final'; cls = 'row-start-final'; }
+                else if (st.is_start) { status = 'Start'; cls = 'row-start'; }
+                else if (st.is_final) { status = 'Final'; cls = 'row-final'; }
+                else if (st.is_dead) { status = 'Dead'; cls = 'row-dead'; }
+                if (cls) tr.className = cls;
+                const trans = Object.entries(st.transitions).map(([s, t]) => `${s} → ${t}`).join(', ') || '-';
+                tr.innerHTML = `<td style="text-align:center">${escHtml(st.name)}</td><td>${escHtml(st.positions_str)}</td><td>${escHtml(trans)}</td><td style="text-align:center">${status}</td>`;
+                dfaBody.appendChild(tr);
+            });
+
+            // Render visualizations
+            renderSyntaxTree(data.syntax_tree);
+            renderDFADiagram(data.dfa);
+
+            // Sample chips
+            updateSampleChips(data.samples);
+
+            // Fill batch textarea
+            const batchText = data.samples.map(s => s.string).join('\n');
+            document.getElementById('batchTextarea').value = batchText;
+            runBatch();
+        }
+
+        function updateSampleChips(samples) {
+            const container = document.getElementById('sampleChips');
+            container.innerHTML = '<span style="font-size:0.78rem;color:var(--text-muted)">Contoh:</span>';
+            samples.slice(0, 4).forEach(s => {
+                const btn = document.createElement('button');
+                btn.className = 'sample-chip ' + (s.expected ? 'accept' : 'reject');
+                btn.textContent = (s.expected ? '✓ ' : '✗ ') + s.string;
+                btn.onclick = () => {
+                    document.getElementById('testInput').value = s.string;
+                    runTest();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        // ===================== Simulation =====================
+        async function runTest() {
+            if (!currentData) return;
+            const testStr = document.getElementById('testInput').value;
+            const resp = await fetch('/api/simulate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    regex: currentData._regex,
+                    test_string: testStr,
+                    include_dead: currentData._includeDead,
+                }),
+            });
+            const data = await resp.json();
+            if (!resp.ok) return;
+            currentSim = data;
+            currentSimStep = data.steps.length;
+            applySimulationView();
+        }
+
+        function clearSimulation() {
+            currentSim = null;
+            currentSimStep = null;
+            const badge = document.getElementById('simBadge');
+            badge.className = 'sim-badge ready';
+            badge.textContent = 'SIAP';
+            document.getElementById('simReason').textContent = 'Klik Cek / Enter untuk uji ACCEPT atau REJECT.';
+            document.getElementById('simTrace').textContent = 'Lintasan: -';
+            document.getElementById('traceVerdict').textContent = 'Pilih atau uji string untuk melihat trace';
+            document.getElementById('traceVerdict').style.color = 'var(--text-muted)';
+            document.getElementById('traceBody').innerHTML = '';
+            if (currentData) renderDFADiagram(currentData.dfa);
+        }
+
+        function stepStart() {
+            if (!currentSim && currentData) {
+                const testStr = document.getElementById('testInput').value;
+                fetch('/api/simulate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ regex: currentData._regex, test_string: testStr, include_dead: currentData._includeDead }),
+                }).then(r => r.json()).then(data => {
+                    if (data.error) return;
+                    currentSim = data;
+                    currentSimStep = 0;
+                    applySimulationView();
+                });
+                return;
+            }
+            currentSimStep = 0;
+            applySimulationView();
+        }
+        function stepNext() {
+            if (!currentSim && currentData) { stepStart(); return; }
+            if (!currentSim) return;
+            if (currentSimStep === null) currentSimStep = 0;
+            else if (currentSimStep < currentSim.steps.length) currentSimStep++;
+            applySimulationView();
+        }
+        function stepEnd() {
+            if (!currentSim && currentData) {
+                runTest();
+                return;
+            }
+            if (!currentSim) return;
+            currentSimStep = currentSim.steps.length;
+            applySimulationView();
+        }
+
+        function applySimulationView() {
+            if (!currentSim || !currentData) return;
+            const sim = currentSim;
+            const totalSteps = sim.steps.length;
+            const step = currentSimStep === null ? totalSteps : currentSimStep;
+            const isFinished = step >= totalSteps;
+
+            const badge = document.getElementById('simBadge');
+            const reason = document.getElementById('simReason');
+            const traceLabel = document.getElementById('simTrace');
+            const verdict = document.getElementById('traceVerdict');
+
+            if (isFinished) {
+                if (sim.accepted) {
+                    badge.className = 'sim-badge accept'; badge.textContent = '✓ ACCEPT';
+                    reason.textContent = `String '${sim.input_string}': ${sim.reason}`;
+                    reason.style.color = 'var(--success)';
+                    verdict.textContent = `✓ ACCEPT — String '${sim.input_string}': ${sim.reason}`;
+                    verdict.style.color = 'var(--success)';
+                } else {
+                    badge.className = 'sim-badge reject'; badge.textContent = '✗ REJECT';
+                    reason.textContent = `String '${sim.input_string}': ${sim.reason}`;
+                    reason.style.color = 'var(--danger)';
+                    verdict.textContent = `✗ REJECT — String '${sim.input_string}': ${sim.reason}`;
+                    verdict.style.color = 'var(--danger)';
+                }
+            } else {
+                badge.className = 'sim-badge step';
+                badge.textContent = `LANGKAH ${step}/${totalSteps}`;
+                const curState = step > 0 && sim.steps[step - 1] ? sim.steps[step - 1].to_state : sim.start_state;
+                const nextSym = step < totalSteps ? sim.steps[step].symbol : '-';
+                reason.textContent = `Di state ${curState}; simbol berikutnya '${nextSym}'.`;
+                reason.style.color = 'var(--accent-hover)';
+                verdict.textContent = `Simulasi '${sim.input_string}' — Langkah ${step}/${totalSteps}`;
+                verdict.style.color = 'var(--accent-hover)';
+            }
+
+            // Build trace path
+            let tracePath = sim.start_state;
+            for (let i = 0; i < Math.min(step, totalSteps); i++) {
+                tracePath += ` —${sim.steps[i].symbol}→ ${sim.steps[i].to_state}`;
+            }
+            if (tracePath.length > 55) tracePath = '...' + tracePath.slice(-52);
+            traceLabel.textContent = 'Lintasan: ' + tracePath;
+
+            // Trace table (Tab 3)
+            const traceBody = document.getElementById('traceBody');
+            traceBody.innerHTML = '';
+            const startRow = document.createElement('tr');
+            startRow.style.background = (step === 0 && !isFinished) ? '#dbeafe' : '';
+            startRow.innerHTML = `<td style="text-align:center">0</td><td style="text-align:center">-</td><td style="text-align:center">-</td><td style="text-align:center">${escHtml(sim.start_state)}</td><td>Mulai dari start state</td>`;
+            traceBody.appendChild(startRow);
+
+            sim.steps.forEach((st, idx) => {
+                const tr = document.createElement('tr');
+                const isActive = (idx + 1 === step && !isFinished);
+                tr.style.background = isActive ? '#dbeafe' : '';
+                const note = st.is_dead ? 'Dead state (tidak ada transisi)' : `Baca '${st.symbol}' → ${st.to_state}`;
+                tr.innerHTML = `<td style="text-align:center">${idx + 1}</td><td style="text-align:center">${escHtml(st.from_state)}</td><td style="text-align:center">${escHtml(st.symbol)}</td><td style="text-align:center">${escHtml(st.to_state)}</td><td>${escHtml(note)}</td>`;
+                traceBody.appendChild(tr);
+            });
+
+            if (isFinished) {
+                const endRow = document.createElement('tr');
+                endRow.style.background = sim.accepted ? 'var(--success-soft)' : 'var(--danger-soft)';
+                endRow.style.color = sim.accepted ? 'var(--success)' : 'var(--danger)';
+                endRow.innerHTML = `<td style="text-align:center">Akhir</td><td style="text-align:center">${escHtml(sim.final_state)}</td><td style="text-align:center">-</td><td style="text-align:center">${sim.status}</td><td>${escHtml(sim.reason)}</td>`;
+                traceBody.appendChild(endRow);
+            }
+
+            // Re-render DFA with highlight
+            renderDFADiagram(currentData.dfa, buildHighlight(sim, step));
+        }
+
+        function buildHighlight(sim, stepLimit) {
+            const visited = new Set([sim.start_state]);
+            const traversed = new Set();
+            let activeEdge = null;
+            let activeState = sim.start_state;
+            const limit = Math.min(stepLimit, sim.steps.length);
+
+            for (let i = 0; i < limit; i++) {
+                const st = sim.steps[i];
+                if (st.to_state) {
+                    const edgeKey = st.from_state + '→' + st.to_state;
+                    traversed.add(edgeKey);
+                    if (i === limit - 1) activeEdge = edgeKey;
+                    visited.add(st.to_state);
+                    activeState = st.to_state;
+                } else {
+                    activeState = st.from_state;
+                }
+            }
+
+            const isFinished = limit >= sim.steps.length;
+            return {
+                activeState,
+                visited,
+                traversed,
+                activeEdge,
+                verdict: isFinished ? sim.status : 'STEP',
+            };
+        }
+
+        // ===================== Batch Testing =====================
+        async function runBatch() {
+            if (!currentData) return;
+            const lines = document.getElementById('batchTextarea').value.split('\n').filter(l => l.trim());
+            if (lines.length === 0) return;
+
+            const resp = await fetch('/api/batch', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    regex: currentData._regex,
+                    strings: lines,
+                    include_dead: currentData._includeDead,
+                }),
+            });
+            const data = await resp.json();
+            if (!resp.ok) return;
+
+            document.getElementById('batchSummary').textContent =
+                `Accept: ${data.accept_count} · Reject: ${data.reject_count}`;
+
+            const batchBody = document.getElementById('batchBody');
+            batchBody.innerHTML = '';
+            data.results.forEach((r, i) => {
+                const tr = document.createElement('tr');
+                tr.className = r.accepted ? 'row-final' : '';
+                tr.style.background = r.accepted ? 'var(--success-soft)' : 'var(--danger-soft)';
+                tr.style.color = r.accepted ? 'var(--success)' : 'var(--danger)';
+                tr.style.cursor = 'pointer';
+                tr.onclick = () => {
+                    document.getElementById('testInput').value = r.input;
+                    // Switch to DFA tab and run test
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    document.querySelectorAll('.tab-btn')[1].classList.add('active');
+                    document.getElementById('tab-dfa').classList.add('active');
+                    runTest();
+                };
+                const badge = r.accepted ? '✓ ACCEPT' : '✗ REJECT';
+                const info = (r.trace || r.final_state) + ' · ' + r.reason;
+                tr.innerHTML = `<td style="text-align:center">${i + 1}</td><td>${escHtml(r.input)}</td><td style="text-align:center;font-weight:600">${badge}</td><td style="text-align:center">${escHtml(r.final_state)}</td><td style="font-size:0.8rem">${escHtml(info)}</td>`;
+                batchBody.appendChild(tr);
+            });
+        }
+
+        function fillSamples() {
+            if (!currentData) return;
+            const batchText = currentData.samples.map(s => s.string).join('\n');
+            document.getElementById('batchTextarea').value = batchText;
+            runBatch();
+        }
+
+        async function toggleDeadState() {
+            doConvert();
+        }
+
+        // ===================== Syntax Tree Rendering (SVG) =====================
+        function renderSyntaxTree(tree) {
+            if (!tree) return;
+            const container = document.getElementById('syntaxTreeCanvas');
+
+            // Layout the tree
+            const NODE_W = 148 * treeZoom;
+            const NODE_H = 68 * treeZoom;
+            const H_GAP = 26 * treeZoom;
+            const V_GAP = 108 * treeZoom;
+
+            function measureSubtree(node) {
+                node._w = NODE_W;
+                node._h = NODE_H;
+
+                if (node.kind === 'LEAF' || node.kind === 'EPS' || (!node.left && !node.right)) {
+                    node._subtreeW = NODE_W;
+                    return;
+                }
+                if (node.left) measureSubtree(node.left);
+                if (node.right) measureSubtree(node.right);
+
+                if (node.left && node.right) {
+                    node._subtreeW = Math.max(NODE_W, node.left._subtreeW + H_GAP + node.right._subtreeW);
+                } else if (node.left) {
+                    node._subtreeW = Math.max(NODE_W, node.left._subtreeW);
+                } else if (node.right) {
+                    node._subtreeW = Math.max(NODE_W, node.right._subtreeW);
+                } else {
+                    node._subtreeW = NODE_W;
+                }
+            }
+
+            let maxY = 0;
+            function assignCoords(node, leftBound, depth) {
+                node._y = 40 * treeZoom + depth * V_GAP;
+                maxY = Math.max(maxY, node._y + NODE_H / 2);
+
+                if (node.kind === 'LEAF' || node.kind === 'EPS' || (!node.left && !node.right)) {
+                    node._x = leftBound + node._subtreeW / 2;
+                    return;
+                }
+                if (node.left && node.right) {
+                    const childrenW = node.left._subtreeW + H_GAP + node.right._subtreeW;
+                    const startX = leftBound + Math.max(0, (node._subtreeW - childrenW) / 2);
+                    assignCoords(node.left, startX, depth + 1);
+                    assignCoords(node.right, startX + node.left._subtreeW + H_GAP, depth + 1);
+                    node._x = (node.left._x + node.right._x) / 2;
+                } else if (node.left) {
+                    const startX = leftBound + Math.max(0, (node._subtreeW - node.left._subtreeW) / 2);
+                    assignCoords(node.left, startX, depth + 1);
+                    node._x = node.left._x;
+                } else if (node.right) {
+                    const startX = leftBound + Math.max(0, (node._subtreeW - node.right._subtreeW) / 2);
+                    assignCoords(node.right, startX, depth + 1);
+                    node._x = node.right._x;
+                }
+            }
+
+            measureSubtree(tree);
+            assignCoords(tree, 60 * treeZoom, 0);
+            const totalW = tree._subtreeW + 120 * treeZoom;
+            const totalH = maxY + 70 * treeZoom;
+
+            let svgContent = '';
+
+            function formatSet(arr) {
+                if (!arr || arr.length === 0) return '∅';
+                return '{' + arr.join(',') + '}';
+            }
+
+            // Draw edges first
+            function drawEdges(node) {
+                [node.left, node.right].forEach(child => {
+                    if (!child) return;
+                    const x1 = node._x, y1 = node._y + NODE_H / 2;
+                    const x2 = child._x, y2 = child._y - NODE_H / 2;
+                    const midY = (y1 + y2) / 2;
+                    svgContent += `<path d="M${x1},${y1} L${x1},${midY} L${x2},${midY} L${x2},${y2}" class="st-edge"/>`;
+                    // dot at connection
+                    svgContent += `<circle cx="${x2}" cy="${y2}" r="${2.6 * treeZoom}" fill="#94a3b8"/>`;
+                    drawEdges(child);
+                });
+            }
+
+            // Draw nodes
+            function drawNodes(node) {
+                const cx = node._x, cy = node._y;
+                const hw = NODE_W / 2, hh = NODE_H / 2;
+                const x0 = cx - hw, y0 = cy - hh;
+                const headH = 24 * treeZoom;
+
+                let nodeClass = 'operator';
+                if (node.kind === 'LEAF' && node.val === '#') nodeClass = 'endmarker';
+                else if (node.kind === 'LEAF') nodeClass = 'leaf';
+                else if (node.kind === 'EPS') nodeClass = 'epsilon';
+
+                // Shadow
+                svgContent += `<rect x="${x0 + 2.5 * treeZoom}" y="${y0 + 2.5 * treeZoom}" width="${NODE_W}" height="${NODE_H}" rx="4" fill="#e2e8f0" opacity="0.5"/>`;
+
+                svgContent += `<g class="st-node ${nodeClass}">`;
+                // Main box
+                svgContent += `<rect x="${x0}" y="${y0}" width="${NODE_W}" height="${NODE_H}" rx="4"/>`;
+                // Header
+                svgContent += `<rect class="header-bg" x="${x0}" y="${y0}" width="${NODE_W}" height="${headH}" rx="4"/>`;
+                svgContent += `<rect class="header-bg" x="${x0}" y="${y0 + headH - 4}" width="${NODE_W}" height="4"/>`;
+
+                // Symbol label
+                let sym = node.val;
+                if (node.kind === 'LEAF' && node.val !== '#') sym = "'" + node.val + "'";
+                else if (node.val === '.') sym = '·';
+                svgContent += `<text class="sym-label" x="${x0 + 10 * treeZoom}" y="${y0 + headH / 2 + 4 * treeZoom}" text-anchor="start">${escHtml(sym)}</text>`;
+
+                // Badge
+                let badgeText = '';
+                let badgeBg = '#e2e8f0', badgeFg = 'var(--text-secondary)';
+                if (node.kind === 'LEAF') {
+                    badgeText = 'pos ' + node.pos;
+                    if (node.val === '#') { badgeBg = '#fef3c7'; badgeFg = 'var(--amber)'; }
+                    else { badgeBg = '#dbeafe'; badgeFg = 'var(--accent-hover)'; }
+                } else if (node.kind === 'EPS') {
+                    badgeText = 'null: T';
+                    badgeBg = '#d1fae5'; badgeFg = 'var(--success)';
+                } else {
+                    badgeText = 'null: ' + (node.nullable ? 'T' : 'F');
+                    if (node.nullable) { badgeBg = '#d1fae5'; badgeFg = 'var(--success)'; }
+                }
+                const bw = badgeText.length * 7 * treeZoom + 12 * treeZoom;
+                const bx = x0 + NODE_W - 7 * treeZoom - bw;
+                const by = y0 + (headH - 16 * treeZoom) / 2;
+                svgContent += `<rect class="badge-rect" x="${bx}" y="${by}" width="${bw}" height="${16 * treeZoom}" fill="${badgeBg}"/>`;
+                svgContent += `<text class="badge-text" x="${bx + bw / 2}" y="${by + 11 * treeZoom}" text-anchor="middle" fill="${badgeFg}">${escHtml(badgeText)}</text>`;
+
+                // Nullable badge for leaf
+                if (node.kind === 'LEAF') {
+                    const nTxt = 'N: F';
+                    const nw = nTxt.length * 7 * treeZoom + 8 * treeZoom;
+                    const nx = bx - 5 * treeZoom - nw;
+                    svgContent += `<rect class="badge-rect" x="${nx}" y="${by}" width="${nw}" height="${16 * treeZoom}" fill="#e2e8f0"/>`;
+                    svgContent += `<text class="badge-text" x="${nx + nw / 2}" y="${by + 11 * treeZoom}" text-anchor="middle" fill="var(--text-secondary)">${nTxt}</text>`;
+                }
+
+                // Firstpos / Lastpos
+                const bodyTop = y0 + headH;
+                const bodyH = NODE_H - headH;
+                svgContent += `<text class="meta-text" x="${cx}" y="${bodyTop + bodyH * 0.38}" text-anchor="middle" fill="var(--text-primary)">fp: ${formatSet(node.firstpos)}</text>`;
+                svgContent += `<text class="meta-text" x="${cx}" y="${bodyTop + bodyH * 0.78}" text-anchor="middle" fill="var(--text-secondary)">lp: ${formatSet(node.lastpos)}</text>`;
+                svgContent += '</g>';
+
+                if (node.left) drawNodes(node.left);
+                if (node.right) drawNodes(node.right);
+            }
+
+            drawEdges(tree);
+            drawNodes(tree);
+
+            container.innerHTML = `<svg width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',sans-serif">${svgContent}</svg>`;
+        }
+
+        function zoomTree(step) {
+            treeZoom = Math.min(1.8, Math.max(0.5, Math.round((treeZoom + step * 0.1) * 100) / 100));
+            document.getElementById('treeZoomLabel').textContent = Math.round(treeZoom * 100) + '%';
+            if (currentData) renderSyntaxTree(currentData.syntax_tree);
+        }
+        function resetTreeZoom() {
+            treeZoom = 1.0;
+            document.getElementById('treeZoomLabel').textContent = '100%';
+            if (currentData) renderSyntaxTree(currentData.syntax_tree);
+        }
+
+        // ===================== DFA Diagram Rendering (SVG) =====================
+        let dfaPositions = {};
+
+        function computeDFAPositions(dfa) {
+            const n = dfa.states.length;
+            const positions = {};
+            if (n === 0) return positions;
+            if (n === 1) { positions[dfa.states[0].name] = { x: 360, y: 260 }; return positions; }
+            if (n === 2) {
+                positions[dfa.states[0].name] = { x: 260, y: 260 };
+                positions[dfa.states[1].name] = { x: 540, y: 260 };
+                return positions;
+            }
+            const minChord = 195;
+            const radius = Math.max(165, minChord / (2 * Math.sin(Math.PI / n)));
+            const rx = radius * 1.18, ry = radius * 0.94;
+            const cx = rx + 170, cy = ry + 130;
+            dfa.states.forEach((st, idx) => {
+                const angle = Math.PI + (2 * Math.PI * idx / n);
+                positions[st.name] = { x: cx + rx * Math.cos(angle), y: cy + ry * Math.sin(angle) };
+            });
+            return positions;
+        }
+
+        function renderDFADiagram(dfa, highlight) {
+            if (!dfa) return;
+            const container = document.getElementById('dfaDiagramCanvas');
+
+            if (!dfaPositions || Object.keys(dfaPositions).length !== dfa.states.length) {
+                dfaPositions = computeDFAPositions(dfa);
+            }
+
+            const zoom = dfaZoom;
+            const R = 36 * zoom;
+            let svgContent = '';
+
+            // Calculate bounds
+            let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+            dfa.states.forEach(st => {
+                const p = dfaPositions[st.name];
+                if (!p) return;
+                const sx = p.x * zoom, sy = p.y * zoom;
+                minX = Math.min(minX, sx); maxX = Math.max(maxX, sx);
+                minY = Math.min(minY, sy); maxY = Math.max(maxY, sy);
+            });
+            const pad = 120 * zoom;
+            const viewW = maxX - minX + pad * 2 + 100;
+            const viewH = maxY - minY + pad * 2;
+            const offX = -minX + pad + 50;
+            const offY = -minY + pad;
+
+            // Center of mass
+            let cxAll = 0, cyAll = 0, cnt = 0;
+            dfa.states.forEach(st => {
+                const p = dfaPositions[st.name];
+                if (!p) return;
+                cxAll += p.x * zoom + offX;
+                cyAll += p.y * zoom + offY;
+                cnt++;
+            });
+            if (cnt > 0) { cxAll /= cnt; cyAll /= cnt; }
+
+            // Group transitions by (from, to)
+            const grouped = {};
+            dfa.states.forEach(st => {
+                Object.entries(st.transitions).forEach(([sym, to]) => {
+                    const key = st.name + '|' + to;
+                    if (!grouped[key]) grouped[key] = { from: st.name, to: to, symbols: [] };
+                    grouped[key].symbols.push(sym);
+                });
+            });
+
+            // Draw edges
+            Object.values(grouped).forEach(edge => {
+                const fromPos = dfaPositions[edge.from];
+                const toPos = dfaPositions[edge.to];
+                if (!fromPos || !toPos) return;
+                const x1 = fromPos.x * zoom + offX, y1 = fromPos.y * zoom + offY;
+                const x2 = toPos.x * zoom + offX, y2 = toPos.y * zoom + offY;
+                const label = edge.symbols.join(', ');
+                const edgeKey = edge.from + '→' + edge.to;
+
+                // Edge styling with highlight
+                let edgeColor = '#64748b', edgeWidth = 1.8 * zoom, edgeHi = false;
+                if (highlight) {
+                    if (highlight.activeEdge === edgeKey) {
+                        edgeColor = highlight.verdict === 'ACCEPT' ? 'var(--success-badge)' : highlight.verdict === 'REJECT' ? 'var(--danger-badge)' : 'var(--accent)';
+                        edgeWidth = 3 * zoom; edgeHi = true;
+                    } else if (highlight.traversed.has(edgeKey)) {
+                        edgeColor = highlight.verdict === 'ACCEPT' ? 'var(--success)' : highlight.verdict === 'REJECT' ? 'var(--danger)' : 'var(--accent)';
+                        edgeWidth = 2.4 * zoom; edgeHi = true;
+                    }
+                }
+
+                const arrowId = 'arrow_' + edge.from + '_' + edge.to;
+                svgContent += `<defs><marker id="${arrowId}" markerWidth="${10 * zoom}" markerHeight="${7 * zoom}" refX="${9 * zoom}" refY="${3.5 * zoom}" orient="auto"><polygon points="0 0, ${10 * zoom} ${3.5 * zoom}, 0 ${7 * zoom}" fill="${edgeColor}"/></marker></defs>`;
+
+                if (edge.from === edge.to) {
+                    // Self-loop
+                    let theta;
+                    if (dfa.states.length === 1) { theta = -Math.PI / 2; }
+                    else {
+                        const dx = x1 - cxAll, dy = y1 - cyAll;
+                        theta = Math.hypot(dx, dy) < 1 ? -Math.PI / 2 : Math.atan2(dy, dx);
+                    }
+                    const loopR = 30 * zoom;
+                    const cx1 = x1 + (R + loopR) * Math.cos(theta - 0.6);
+                    const cy1 = y1 + (R + loopR) * Math.sin(theta - 0.6);
+                    const cx2 = x1 + (R + loopR) * Math.cos(theta + 0.6);
+                    const cy2 = y1 + (R + loopR) * Math.sin(theta + 0.6);
+                    const startX = x1 + R * Math.cos(theta - 0.4);
+                    const startY = y1 + R * Math.sin(theta - 0.4);
+                    const endX = x1 + R * Math.cos(theta + 0.4);
+                    const endY = y1 + R * Math.sin(theta + 0.4);
+                    svgContent += `<path d="M${startX},${startY} C${cx1},${cy1} ${cx2},${cy2} ${endX},${endY}" stroke="${edgeColor}" stroke-width="${edgeWidth}" fill="none" marker-end="url(#${arrowId})"/>`;
+                    // Label
+                    const lx = x1 + (R + loopR + 10 * zoom) * Math.cos(theta);
+                    const ly = y1 + (R + loopR + 10 * zoom) * Math.sin(theta);
+                    const lbg = edgeHi ? 'var(--amber-soft)' : 'white';
+                    const lborder = edgeHi ? edgeColor : 'var(--border)';
+                    const tw = label.length * 8 * zoom + 12 * zoom;
+                    svgContent += `<rect x="${lx - tw / 2}" y="${ly - 9 * zoom}" width="${tw}" height="${18 * zoom}" rx="3" fill="${lbg}" stroke="${lborder}" stroke-width="1"/>`;
+                    svgContent += `<text x="${lx}" y="${ly + 4 * zoom}" text-anchor="middle" class="dfa-edge-label" fill="${edgeHi ? edgeColor : 'var(--text-primary)'}" style="font-size:${9 * zoom}px">${escHtml(label)}</text>`;
+                } else {
+                    // Check reverse edge
+                    const reverseKey = edge.to + '|' + edge.from;
+                    const hasReverse = !!grouped[reverseKey];
+
+                    if (hasReverse) {
+                        // Curved edge
+                        const dx = x2 - x1, dy = y2 - y1;
+                        const dist = Math.hypot(dx, dy) || 1;
+                        const ux = dx / dist, uy = dy / dist;
+                        const bend = Math.max(34 * zoom, Math.min(78 * zoom, dist * 0.22));
+                        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+                        const pcx = mx - uy * bend, pcy = my + ux * bend;
+                        // Start/end on circle boundary
+                        const v0x = pcx - x1, v0y = pcy - y1, v0d = Math.hypot(v0x, v0y) || 1;
+                        const sx = x1 + (v0x / v0d) * R, sy = y1 + (v0y / v0d) * R;
+                        const v1x = x2 - pcx, v1y = y2 - pcy, v1d = Math.hypot(v1x, v1y) || 1;
+                        const ex = x2 - (v1x / v1d) * (R + 3 * zoom), ey = y2 - (v1y / v1d) * (R + 3 * zoom);
+                        svgContent += `<path d="M${sx},${sy} Q${pcx},${pcy} ${ex},${ey}" stroke="${edgeColor}" stroke-width="${edgeWidth}" fill="none" marker-end="url(#${arrowId})"/>`;
+                        const lx = 0.25 * sx + 0.5 * pcx + 0.25 * ex;
+                        const ly = 0.25 * sy + 0.5 * pcy + 0.25 * ey;
+                        const lbg = edgeHi ? 'var(--amber-soft)' : 'white';
+                        const lborder = edgeHi ? edgeColor : 'var(--border)';
+                        const tw = label.length * 8 * zoom + 12 * zoom;
+                        svgContent += `<rect x="${lx - tw / 2}" y="${ly - 9 * zoom}" width="${tw}" height="${18 * zoom}" rx="3" fill="${lbg}" stroke="${lborder}" stroke-width="1"/>`;
+                        svgContent += `<text x="${lx}" y="${ly + 4 * zoom}" text-anchor="middle" class="dfa-edge-label" fill="${edgeHi ? edgeColor : 'var(--text-primary)'}" style="font-size:${9 * zoom}px">${escHtml(label)}</text>`;
+                    } else {
+                        // Straight edge
+                        const dx = x2 - x1, dy = y2 - y1;
+                        const dist = Math.hypot(dx, dy) || 1;
+                        const ux = dx / dist, uy = dy / dist;
+                        const sx = x1 + ux * R, sy = y1 + uy * R;
+                        const ex = x2 - ux * (R + 3 * zoom), ey = y2 - uy * (R + 3 * zoom);
+                        svgContent += `<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="${edgeColor}" stroke-width="${edgeWidth}" marker-end="url(#${arrowId})"/>`;
+                        // Label at 44%
+                        const lx = sx + (ex - sx) * 0.44;
+                        const ly = sy + (ey - sy) * 0.44;
+                        const lbg = edgeHi ? 'var(--amber-soft)' : 'white';
+                        const lborder = edgeHi ? edgeColor : 'var(--border)';
+                        const tw = label.length * 8 * zoom + 12 * zoom;
+                        svgContent += `<rect x="${lx - tw / 2}" y="${ly - 9 * zoom}" width="${tw}" height="${18 * zoom}" rx="3" fill="${lbg}" stroke="${lborder}" stroke-width="1"/>`;
+                        svgContent += `<text x="${lx}" y="${ly + 4 * zoom}" text-anchor="middle" class="dfa-edge-label" fill="${edgeHi ? edgeColor : 'var(--text-primary)'}" style="font-size:${9 * zoom}px">${escHtml(label)}</text>`;
+                    }
+                }
+            });
+
+            // Start arrow
+            const startState = dfa.states.find(s => s.is_start);
+            if (startState) {
+                const sp = dfaPositions[startState.name];
+                if (sp) {
+                    const sx = sp.x * zoom + offX, sy = sp.y * zoom + offY;
+                    // Arrow from left
+                    const tailX = sx - R - 60 * zoom, tailY = sy;
+                    const headX = sx - R - 3 * zoom, headY = sy;
+                    svgContent += `<defs><marker id="startArrow" markerWidth="${10 * zoom}" markerHeight="${7 * zoom}" refX="${9 * zoom}" refY="${3.5 * zoom}" orient="auto"><polygon points="0 0, ${10 * zoom} ${3.5 * zoom}, 0 ${7 * zoom}" fill="var(--success)"/></marker></defs>`;
+                    svgContent += `<line x1="${tailX}" y1="${tailY}" x2="${headX}" y2="${headY}" stroke="var(--success)" stroke-width="${2.4 * zoom}" marker-end="url(#startArrow)"/>`;
+                    svgContent += `<text x="${tailX - 10 * zoom}" y="${tailY + 4 * zoom}" text-anchor="end" class="start-label" style="font-size:${9 * zoom}px">start</text>`;
+                }
+            }
+
+            // Draw state nodes
+            dfa.states.forEach(st => {
+                const p = dfaPositions[st.name];
+                if (!p) return;
+                const x = p.x * zoom + offX, y = p.y * zoom + offY;
+
+                let fill = 'var(--bg-card)', strokeColor = 'var(--accent)', strokeW = 2.3 * zoom;
+                let nodeClasses = [];
+                if (st.is_dead) { fill = '#f8fafc'; strokeColor = '#94a3b8'; nodeClasses.push('dead'); }
+                else if (st.is_final) { fill = 'var(--success-soft)'; strokeColor = 'var(--success)'; nodeClasses.push('final'); }
+                if (st.is_start) nodeClasses.push('start');
+
+                // Highlight
+                if (highlight) {
+                    if (highlight.activeState === st.name) {
+                        if (highlight.verdict === 'ACCEPT') { fill = '#d1fae5'; strokeColor = 'var(--success-badge)'; }
+                        else if (highlight.verdict === 'REJECT') { fill = '#fee2e2'; strokeColor = 'var(--danger-badge)'; }
+                        else { fill = '#dbeafe'; strokeColor = 'var(--accent)'; }
+                        strokeW = 3 * zoom;
+                    } else if (highlight.visited.has(st.name)) {
+                        fill = 'var(--amber-soft)'; strokeColor = 'var(--amber)';
+                    }
+                }
+
+                // Shadow
+                svgContent += `<circle cx="${x + 2.5 * zoom}" cy="${y + 2.5 * zoom}" r="${R}" fill="#e2e8f0" opacity="0.4"/>`;
+
+                // Halo for active
+                if (highlight && highlight.activeState === st.name) {
+                    svgContent += `<circle cx="${x}" cy="${y}" r="${R + 6 * zoom}" stroke="${strokeColor}" stroke-width="${2.2 * zoom}" fill="none" stroke-dasharray="5,3"/>`;
+                }
+
+                svgContent += `<circle cx="${x}" cy="${y}" r="${R}" fill="${fill}" stroke="${strokeColor}" stroke-width="${strokeW}"/>`;
+                if (st.is_final) {
+                    svgContent += `<circle cx="${x}" cy="${y}" r="${R - 5.5 * zoom}" fill="none" stroke="${strokeColor}" stroke-width="${1.6 * zoom}"/>`;
+                }
+
+                svgContent += `<text x="${x}" y="${y - 5 * zoom}" text-anchor="middle" style="font:bold ${10.5 * zoom}px 'Segoe UI',sans-serif;fill:var(--text-primary)">${escHtml(st.name)}</text>`;
+                svgContent += `<text x="${x}" y="${y + 12 * zoom}" text-anchor="middle" style="font:${7.5 * zoom}px 'Consolas',monospace;fill:var(--text-secondary)">${escHtml(st.positions_str)}</text>`;
+            });
+
+            container.innerHTML = `<svg width="${viewW}" height="${viewH}" viewBox="0 0 ${viewW} ${viewH}" xmlns="http://www.w3.org/2000/svg">${svgContent}</svg>`;
+        }
+
+        function zoomDFA(step) {
+            dfaZoom = Math.min(1.8, Math.max(0.5, Math.round((dfaZoom + step * 0.1) * 100) / 100));
+            document.getElementById('dfaZoomLabel').textContent = Math.round(dfaZoom * 100) + '%';
+            if (currentData) renderDFADiagram(currentData.dfa, currentSim ? buildHighlight(currentSim, currentSimStep ?? currentSim.steps.length) : undefined);
+        }
+        function resetDFALayout() {
+            dfaZoom = 1.0;
+            document.getElementById('dfaZoomLabel').textContent = '100%';
+            if (currentData) {
+                dfaPositions = computeDFAPositions(currentData.dfa);
+                renderDFADiagram(currentData.dfa, currentSim ? buildHighlight(currentSim, currentSimStep ?? currentSim.steps.length) : undefined);
+            }
+        }
+
+        // ===================== Utility =====================
+        function escHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+
+        // ===================== Init =====================
+        doConvert();
+    </script>
+</body>
+
+</html>

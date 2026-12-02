@@ -1,0 +1,1 @@
+{"message":"Failed to run sql query: ERROR:  42601: syntax error at or near \"NOT\"\nLINE 24: CREATE POLICY IF NOT EXISTS \"Allow public read access\" \n                          ^\n"}

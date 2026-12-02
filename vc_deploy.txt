@@ -1,0 +1,38 @@
+Vercel CLI 68.0.0
+Deploying reto-dfa-dhafinwahyu
+Uploading [--------------------] (0.0B/62KB)
+Uploading [=======-------------] (24.5KB/62KB)
+Uploading [=============-------] (40.5KB/62KB)
+Uploading [==================--] (56.5KB/62KB)
+Uploading [====================] (62.0KB/62KB)
+  Inspect         https://vercel.com/dhafin6/reto-dfa-dhafinwahyu/7zCkm5jWt3TiDaHbnBmR4xoKFEN3
+  Production      https://reto-dfa-dhafinwahyu-apq9u6j1r-dhafin6.vercel.app
+https://reto-dfa-dhafinwahyu-apq9u6j1r-dhafin6.vercel.appBuilding…
+Building…
+Running build in Washington, D.C., USA (East) – iad1
+Build machine configuration: 2 cores, 8 GB
+Retrieving list of deployment files...
+Previous build caches not available.
+Downloading 56 deployment files...
+Running "vercel build"
+Vercel CLI 66.6.0
+No Python version specified in .python-version, pyproject.toml, or Pipfile.lock. Using python version: 3.12
+Using uv 0.13.5 (x86_64-unknown-linux-gnu)
+Creating virtual environment at "/vercel/path0/.vercel/python/.venv"...
+Installing required dependencies from requirements.txt...
+Compiling Python bytecode...
+Build Completed in /vercel/output [3s]
+Deploying outputs...
+[2K[1A[2K[G  Production      https://reto-dfa-dhafinwahyu-apq9u6j1r-dhafin6.vercel.app
+Completing…
+▲ Aliased         https://reto-dfa-dhafinwahyu.vercel.app
+
+✓ Ready in 16s
+
+Next steps:
+- Check the production response:
+  vercel curl https://reto-dfa-dhafinwahyu.vercel.app
+- View build logs:
+  vercel inspect reto-dfa-dhafinwahyu-apq9u6j1r-dhafin6.vercel.app --logs
+- Create a new deployment from the same source:
+  vercel redeploy reto-dfa-dhafinwahyu-apq9u6j1r-dhafin6.vercel.app

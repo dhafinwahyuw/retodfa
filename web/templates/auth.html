@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masuk / Daftar — RE to DFA</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 16px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 28px 24px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+    }
+
+    .hint {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: #b45309;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #475569;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: #2563eb;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #f8fafc;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #2563eb;
+      background: #ffffff;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      background: #2563eb;
+      cursor: pointer;
+    }
+
+    .submit-btn:hover {
+      background: #1d4ed8;
+    }
+
+    .submit-btn.signup {
+      background: #059669;
+    }
+
+    .submit-btn.signup:hover {
+      background: #047857;
+    }
+
+    .msg {
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .msg.error {
+      display: block;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .msg.success {
+      display: block;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #6ee7b7;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <h1>Akses RE to DFA</h1>
+    <p class="hint">Belum punya akun? Pilih tab <strong>Sign Up</strong> dulu untuk membuat username &amp; password,
+      lalu <strong>Sign In</strong>.</p>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn {% if mode != 'signup' %}active{% endif %}" id="tab-signin"
+        onclick="switchTab('signin')">Sign In</button>
+      <button type="button" class="tab-btn {% if mode == 'signup' %}active{% endif %}" id="tab-signup"
+        onclick="switchTab('signup')">Sign Up</button>
+    </div>
+
+    <div id="msg-box" class="msg {% if message %}{{ msg_type }}{% endif %}" {% if message %}style="display:block" {%
+      endif %}>
+      {{ message or "" }}
+    </div>
+
+    <!-- Form Sign In -->
+    <form id="panel-signin" class="panel {% if mode != 'signup' %}active{% endif %}" method="post" action="/auth">
+      <input type="hidden" name="action" value="login" />
+      <div class="field">
+        <label for="login-user">Username</label>
+        <input id="login-user" type="text" name="username" required autocomplete="username" />
+      </div>
+      <div class="field">
+        <label for="login-pass">Password</label>
+        <input id="login-pass" type="password" name="password" required autocomplete="current-password" />
+      </div>
+      <button type="submit" class="submit-btn">Sign In</button>
+    </form>
+
+    <!-- Form Sign Up -->
+    <form id="panel-signup" class="panel {% if mode == 'signup' %}active{% endif %}" method="post" action="/auth">
+      <input type="hidden" name="action" value="register" />
+      <div class="field">
+        <label for="reg-user">Buat Username (min. 3 karakter)</label>
+        <input id="reg-user" type="text" name="username" required autocomplete="username" />
+      </div>
+      <div class="field">
+        <label for="reg-pass">Buat Password (min. 6 karakter)</label>
+        <input id="reg-pass" type="password" name="password" required autocomplete="new-password" />
+      </div>
+      <div class="field">
+        <label for="reg-confirm">Konfirmasi Password</label>
+        <input id="reg-confirm" type="password" name="confirm_password" required autocomplete="new-password" />
+      </div>
+      <button type="submit" class="submit-btn signup">Buat Akun (Sign Up)</button>
+    </form>
+  </div>
+
+  <script>
+    function switchTab(mode) {
+      const isSignup = mode === "signup";
+      document.getElementById("tab-signin").classList.toggle("active", !isSignup);
+      document.getElementById("tab-signup").classList.toggle("active", isSignup);
+      document.getElementById("panel-signin").classList.toggle("active", !isSignup);
+      document.getElementById("panel-signup").classList.toggle("active", isSignup);
+    }
+  </script>
+</body>
+
+</html>

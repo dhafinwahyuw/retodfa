@@ -1,0 +1,18 @@
+Vercel CLI 68.0.0
+! `vercel project add` is deprecated. Use `vercel project create`.
+> Success! Project reto-dfa-dhafinwahyu added (dhafin6) [814ms]
+Vercel CLI 68.0.0
+
+  Directory       D:\Project RE to DFA
+
+Loading teams…
+  Team            dhafin6
+Searching for existing projects…
+
+✓ Linked          dhafin6/reto-dfa-dhafinwahyu
+
+Retrieving project…
+> Downloading a fresh `VERCEL_OIDC_TOKEN` for reto-dfa-dhafinwahyu
+Downloading
+
+✓ Created         .env.local file and added it to .gitignore
