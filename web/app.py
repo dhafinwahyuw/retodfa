@@ -5,10 +5,11 @@ Authentication backed by Supabase (users table).
 """
 from __future__ import annotations
 
+from functools import wraps
 import os
 import sys
-from functools import wraps
 
+from dotenv import load_dotenv
 from flask import (
     Flask,
     jsonify,
@@ -18,7 +19,6 @@ from flask import (
     session,
     url_for,
 )
-from dotenv import load_dotenv
 
 # Direktori file ini (web/)
 _WEB_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -33,20 +33,20 @@ if _ROOT_DIR not in sys.path:
     sys.path.insert(0, _ROOT_DIR)
 
 from RetoDFA import (
-    RegexSyntaxError,
-    preprocess_and_validate,
-    insert_concat_and_augment,
-    infix_to_postfix,
-    build_syntax_tree,
-    compute_tree_functions,
-    build_dfa,
-    simulate_dfa,
-    generate_sample_test_strings,
-    format_pos_set,
     END_MARKER,
     EPSILON_SYMBOL,
     PRESET_REGEXES,
+    RegexSyntaxError,
     SyntaxNode,
+    build_dfa,
+    build_syntax_tree,
+    compute_tree_functions,
+    format_pos_set,
+    generate_sample_test_strings,
+    infix_to_postfix,
+    insert_concat_and_augment,
+    preprocess_and_validate,
+    simulate_dfa,
 )
 from db_auth import login_user, register_user
 from supabase_config import SupabaseConfig
@@ -59,8 +59,22 @@ app = Flask(
 )
 app.config["SECRET_KEY"] = os.getenv("FLASK_SECRET_KEY", "dev-secret-key-change-in-production")
 
-_supabase_cfg = SupabaseConfig()
-SUPABASE_ENABLED = _supabase_cfg.is_configured() and _supabase_cfg.anon_key != "your_anon_key_here"
+_supabase_cfg = None
+SUPABASE_ENABLED = False
+
+
+def get_supabase_status() -> bool:
+    global _supabase_cfg, SUPABASE_ENABLED
+    if _supabase_cfg is None:
+        try:
+            _supabase_cfg = SupabaseConfig()
+            SUPABASE_ENABLED = (
+                _supabase_cfg.is_configured()
+                and _supabase_cfg.anon_key != "your_anon_key_here"
+            )
+        except Exception:
+            SUPABASE_ENABLED = False
+    return SUPABASE_ENABLED
 
 
 def login_required(view):
@@ -71,9 +85,6 @@ def login_required(view):
             return redirect(url_for("auth"))
         return view(*args, **kwargs)
     return wrapped
-
-
-
 
 
 def syntax_tree_to_dict(node: SyntaxNode | None) -> dict | None:
@@ -144,7 +155,6 @@ def convert():
     except Exception as err:
         return jsonify({"error": f"Gagal memproses: {err}"}), 400
 
-    # Build followpos table
     fp_table = []
     for pos in sorted(followpos.keys()):
         sym = pos_map[pos]
@@ -155,7 +165,6 @@ def convert():
             "is_end_marker": sym == END_MARKER,
         })
 
-    # Generate sample test strings
     samples = generate_sample_test_strings(dfa, max_accept=4, max_reject=4)
     sample_list = [{"string": EPSILON_SYMBOL if s == "" else s, "expected": acc} for s, acc in samples]
 
@@ -193,7 +202,6 @@ def simulate():
     except Exception as err:
         return jsonify({"error": f"Gagal memproses: {err}"}), 400
 
-    # Normalize test string
     if test_string == EPSILON_SYMBOL and EPSILON_SYMBOL not in dfa.alphabet:
         test_string = ""
 
@@ -275,6 +283,7 @@ def batch_simulate():
         "reject_count": reject_count,
     })
 
+
 @app.route("/dhafinwahyuAppRetoDFa")
 @login_required
 def dhafinwahyu_app():
@@ -284,10 +293,10 @@ def dhafinwahyu_app():
 @app.route("/auth", methods=["GET", "POST"])
 def auth():
     """Halaman login/sign-up. POST diproses lewat Supabase."""
-    # Sudah login? langsung ke app
     if session.get("user"):
         return redirect(url_for("dhafinwahyu_app"))
 
+    supabase_ready = get_supabase_status()
     mode = request.args.get("mode", "signin")
 
     if request.method == "POST":
@@ -296,22 +305,27 @@ def auth():
         password = request.form.get("password", "")
         confirm = request.form.get("confirm_password", "")
 
-        if not SUPABASE_ENABLED:
+        if not supabase_ready:
             return render_template(
-                "auth.html", mode="signin", msg_type="error",
+                "auth.html",
+                mode="signin",
+                msg_type="error",
                 message="Supabase belum dikonfigurasi. Isi SUPABASE_URL dan SUPABASE_ANON_KEY di file .env, lalu jalankan setup_database.py.",
             )
 
         if action == "register":
             if password != confirm:
-                return render_template("auth.html", mode="signup", msg_type="error",
-                                       message="Konfirmasi password tidak sama.")
+                return render_template(
+                    "auth.html",
+                    mode="signup",
+                    msg_type="error",
+                    message="Konfirmasi password tidak sama.",
+                )
             ok, msg = register_user(username, password)
             if ok:
                 return redirect(url_for("auth") + "?mode=signin&registered=1")
             return render_template("auth.html", mode="signup", msg_type="error", message=msg)
 
-        # action == login
         ok, msg, user_data = login_user(username, password)
         if not ok:
             return render_template("auth.html", mode="signin", msg_type="error", message=msg)
@@ -325,8 +339,12 @@ def auth():
 
     registered = request.args.get("registered") == "1"
     if registered:
-        return render_template("auth.html", mode="signin", msg_type="success",
-                               message="Akun berhasil dibuat! Silakan Sign In.")
+        return render_template(
+            "auth.html",
+            mode="signin",
+            msg_type="success",
+            message="Akun berhasil dibuat! Silakan Sign In.",
+        )
     return render_template("auth.html", mode=mode)
 
 
