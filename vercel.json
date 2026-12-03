@@ -1,11 +1,15 @@
 {
-  "functions": {
-    "api/index.py": {
-      "maxDuration": 30,
-      "includeFiles": "web/**,RetoDFA.py,db_auth.py,supabase_config.py"
+  "version": 2,
+  "builds": [
+    {
+      "src": "api/index.py",
+      "use": "@vercel/python"
     }
-  },
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/api/index" }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "api/index.py"
+    }
   ]
 }
